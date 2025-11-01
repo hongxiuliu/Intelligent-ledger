@@ -27,4 +27,6 @@ public class Bill {
     public BillType getType() { return type; }
     public double getAmount() { return amount; }
     public Date getDate() { return date; }
+
+    public String getOwnerId(){return ownerId;}
 }
