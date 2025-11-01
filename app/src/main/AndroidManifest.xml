@@ -1,0 +1,28 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.ledger">
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.智能记账本">
+
+        <!-- 启动入口 -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+
+        <!-- 你现有的四个页面 -->
+        <activity android:name=".ui.LedgerActivity"/>
+        <activity android:name=".ui.BudgetActivity"/>
+        <activity android:name=".ui.ReportActivity"/>
+        <activity android:name=".ui.ProfileActivity"/>
+
+    </application>
+</manifest>
