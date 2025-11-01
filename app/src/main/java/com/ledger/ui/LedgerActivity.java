@@ -38,6 +38,7 @@ public class LedgerActivity extends AppCompatActivity {
     private ListView listBills;
     private User user;
     private BillDao billDao;
+    private LedgerDao ledgerDao;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,12 +50,15 @@ public class LedgerActivity extends AppCompatActivity {
         listBills = findViewById(R.id.listBills);
 
         user = MyApp.getCurrentUser();
-        ledger = new Ledger("ledger001", user.getId());
+
+        String ledgerId = getIntent().getStringExtra("ledgerId");
+        ledgerDao= new LedgerDao(this);
+        ledger =ledgerDao.getLedgerById(ledgerId);
         billManager = new BillManager();
         billDao = new BillDao(this);
 
         // ✅ 从数据库读取账单
-        List<Bill> dbBills = billDao.getAllBills();
+        List<Bill> dbBills = billDao.getBillsByLedgerId(ledgerId);
         for (Bill b : dbBills) {
             billManager.createLedgerBill(user,ledger,b);
         }
@@ -106,7 +110,7 @@ public class LedgerActivity extends AppCompatActivity {
                     String typeStr = spinnerType.getSelectedItem().toString();
                     BillType type = typeStr.equals("支出") ? BillType.EXPENSE : BillType.INCOME;
 
-                    Bill bill = new Bill(UUID.randomUUID().toString(), user.getId(), type, amount, new Date());
+                    Bill bill = new Bill(UUID.randomUUID().toString(), user.getId(),ledger.getLedgerId(), type, amount, new Date());
 
                     // ✅ 写入数据库
                     billDao.insertBill(bill);

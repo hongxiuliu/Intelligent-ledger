@@ -27,7 +27,7 @@ public class BudgetActivity extends AppCompatActivity {
         Button btnCheck = findViewById(R.id.btnCheckBudget);
 
         User user = MyApp.getCurrentUser();
-        Ledger ledger = new Ledger("ledger001", user.getId());
+        Ledger ledger = new Ledger("ledger001", user.getId(),"日常");
         Budget budget = new Budget("b001", user.getId(), 100.0, Period.DAILY);
 
         btnCheck.setOnClickListener(v -> {

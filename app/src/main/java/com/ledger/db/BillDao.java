@@ -26,6 +26,7 @@ public class BillDao {
         ContentValues values = new ContentValues();
         values.put("id", bill.getBillId());
         values.put("userId", bill.getOwnerId());
+        values.put("ledgerId", bill.getLedgerId());   // ✅ 新增
         values.put("type", bill.getType().toString());
         values.put("amount", bill.getAmount());
         values.put("date", bill.getDate().getTime());
@@ -42,12 +43,13 @@ public class BillDao {
         while (cursor.moveToNext()) {
             String id = cursor.getString(cursor.getColumnIndexOrThrow("id"));
             String userId = cursor.getString(cursor.getColumnIndexOrThrow("userId"));
+            String ledgerId= cursor.getString(cursor.getColumnIndexOrThrow("ledgerId"));
             String typeStr = cursor.getString(cursor.getColumnIndexOrThrow("type"));
             double amount = cursor.getDouble(cursor.getColumnIndexOrThrow("amount"));
             long dateMillis = cursor.getLong(cursor.getColumnIndexOrThrow("date"));
 
             BillType type = BillType.valueOf(typeStr);
-            bills.add(new Bill(id, userId, type, amount, new Date(dateMillis)));
+            bills.add(new Bill(id, userId,ledgerId,type, amount, new Date(dateMillis)));
         }
 
         cursor.close();
@@ -74,24 +76,51 @@ public class BillDao {
     }
 
     /** ✅ 按ID查询单个账单（可选） */
-    public Bill getBillById(String billId) {
+//    public Bill getBillById(String billId) {
+//        SQLiteDatabase db = dbHelper.getReadableDatabase();
+//        Cursor cursor = db.query("bills", null, "id = ?", new String[]{billId}, null, null, null);
+//        Bill bill = null;
+//
+//        if (cursor.moveToFirst()) {
+//            String userId = cursor.getString(cursor.getColumnIndexOrThrow("userId"));
+//            String typeStr = cursor.getString(cursor.getColumnIndexOrThrow("type"));
+//            double amount = cursor.getDouble(cursor.getColumnIndexOrThrow("amount"));
+//            long dateMillis = cursor.getLong(cursor.getColumnIndexOrThrow("date"));
+//
+//            BillType type = BillType.valueOf(typeStr);
+//            bill = new Bill(billId, userId, type, amount, new Date(dateMillis));
+//        }
+//
+//        cursor.close();
+//        db.close();
+//        return bill;
+//    }
+    // BillDao.java
+    public List<Bill> getBillsByLedgerId(String ledgerId) {
+        List<Bill> bills = new ArrayList<>();
         SQLiteDatabase db = dbHelper.getReadableDatabase();
-        Cursor cursor = db.query("bills", null, "id = ?", new String[]{billId}, null, null, null);
-        Bill bill = null;
+        Cursor cursor = db.query("bills",
+                null,
+                "ledgerId = ?",
+                new String[]{ledgerId},
+                null, null,
+                "date DESC");
 
-        if (cursor.moveToFirst()) {
+        while (cursor.moveToNext()) {
+            String id = cursor.getString(cursor.getColumnIndexOrThrow("id"));
             String userId = cursor.getString(cursor.getColumnIndexOrThrow("userId"));
             String typeStr = cursor.getString(cursor.getColumnIndexOrThrow("type"));
             double amount = cursor.getDouble(cursor.getColumnIndexOrThrow("amount"));
             long dateMillis = cursor.getLong(cursor.getColumnIndexOrThrow("date"));
 
             BillType type = BillType.valueOf(typeStr);
-            bill = new Bill(billId, userId, type, amount, new Date(dateMillis));
+            bills.add(new Bill(id, userId, ledgerId, type, amount, new Date(dateMillis)));
         }
 
         cursor.close();
         db.close();
-        return bill;
+        return bills;
     }
+
 }
 

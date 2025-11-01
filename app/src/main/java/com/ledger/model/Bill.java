@@ -10,10 +10,12 @@ public class Bill {
     private BillType type;
     private double amount;
     private Date date;
+    private String ledgerId;   // ✅ 新增字段
 
-    public Bill(String billId, String ownerId, BillType type, double amount, Date date) {
+    public Bill(String billId, String ownerId,String ledgerId, BillType type, double amount, Date date) {
         this.billId = billId;
         this.ownerId = ownerId;
+        this.ledgerId=ledgerId;
         this.type = type;
         this.amount = amount;
         this.date = date;
@@ -48,5 +50,9 @@ public class Bill {
 
     public void setDate(Date date) {
         this.date = date;
+    }
+
+    public String getLedgerId() {
+        return ledgerId;
     }
 }

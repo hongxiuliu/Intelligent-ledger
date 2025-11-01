@@ -9,6 +9,7 @@ import android.widget.Button;
 
 import com.ledger.model.User;
 
+
 public class MainActivity extends AppCompatActivity {
 
     private Button btnLedger, btnBudget, btnReport, btnProfile;
@@ -24,7 +25,8 @@ public class MainActivity extends AppCompatActivity {
         btnProfile = findViewById(R.id.btnProfile);
         User user=new User("u001", "小蓝鲸", "13800000000", "123456");
         MyApp.setCurrentUser(user);
-        btnLedger.setOnClickListener(v -> startActivity(new Intent(this, com.ledger.ui.LedgerActivity.class)));
+
+        btnLedger.setOnClickListener(v -> startActivity(new Intent(this, com.ledger.ui.LedgerListActivity.class)));
         btnBudget.setOnClickListener(v -> startActivity(new Intent(this, com.ledger.ui.BudgetActivity.class)));
         btnReport.setOnClickListener(v -> startActivity(new Intent(this, com.ledger.ui.ReportActivity.class)));
         btnProfile.setOnClickListener(v -> startActivity(new Intent(this, com.ledger.ui.ProfileActivity.class)));

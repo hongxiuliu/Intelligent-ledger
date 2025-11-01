@@ -19,11 +19,12 @@
             </intent-filter>
         </activity>
 
-        <!-- 你现有的四个页面 -->
+        <!-- 你现有的5个页面 -->
         <activity android:name=".ui.LedgerActivity"/>
         <activity android:name=".ui.BudgetActivity"/>
         <activity android:name=".ui.ReportActivity"/>
         <activity android:name=".ui.ProfileActivity"/>
+        <activity android:name=".ui.LedgerListActivity"/>
 
     </application>
 </manifest>

@@ -13,12 +13,15 @@ public class Ledger {
     private String ownerId;
     private List<Bill> bills;
     private List<User> members;
-
-    public Ledger(String ledgerId, String ownerId) {
+    private String name;
+    private  Date date;
+    public Ledger(String ledgerId, String ownerId ,String name) {
         this.ledgerId = ledgerId;
         this.ownerId = ownerId;
         this.bills = new ArrayList<>();
         this.members = new ArrayList<>();
+        this.date =new Date();
+        this.name=name;
     }
 
     public void addBill(Bill bill) {
@@ -73,5 +76,21 @@ public class Ledger {
 
     public List<Bill> getBills() {
         return bills;
+    }
+
+    public String getLedgerId() {
+        return ledgerId;
+    }
+
+    public String getOwnerId() {
+        return ownerId;
+    }
+
+    public Date getDate() {
+        return date;
+    }
+
+    public String getName() {
+        return name;
     }
 }
