@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
 
+import com.ledger.MyApp;
 import com.ledger.R;
 import com.ledger.model.*;
 import com.ledger.service.BudgetService;
@@ -25,7 +26,7 @@ public class BudgetActivity extends AppCompatActivity {
         textBudget = findViewById(R.id.textBudget);
         Button btnCheck = findViewById(R.id.btnCheckBudget);
 
-        User user = new User("u001", "小蓝鲸", "13800000000", "123456");
+        User user = MyApp.getCurrentUser();
         Ledger ledger = new Ledger("ledger001", user.getId());
         Budget budget = new Budget("b001", user.getId(), 100.0, Period.DAILY);
 

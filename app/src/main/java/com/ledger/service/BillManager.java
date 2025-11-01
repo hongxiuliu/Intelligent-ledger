@@ -11,6 +11,7 @@ public class BillManager {
     }
 
     public void updateLedgerBill(Ledger ledger, String billId, Bill newBill) {
+
         ledger.removeBill(billId);
         ledger.addBill(newBill);
     }

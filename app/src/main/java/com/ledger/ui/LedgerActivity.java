@@ -12,6 +12,8 @@ import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.Spinner;
 import android.widget.TextView;
+
+import com.ledger.MyApp;
 import com.ledger.R;
 import com.ledger.model.*;
 import com.ledger.service.BillManager;
@@ -24,77 +26,7 @@ import java.util.List;
 import java.util.UUID;
 
 
-//public class LedgerActivity extends AppCompatActivity {
-//
-//    private Ledger ledger;
-//    private BillManager billManager;
-//    private TextView textReport;
-//    private ArrayAdapter<String> billAdapter;
-//    private ListView listBills;
-//
-//    private User user;
-//
-//    @Override
-//    protected void onCreate(Bundle savedInstanceState) {
-//        super.onCreate(savedInstanceState);
-//        setContentView(R.layout.activity_ledger);
-//
-//        textReport = findViewById(R.id.textReport);
-//        Button btnAdd = findViewById(R.id.btnAddBill);
-//        listBills = findViewById(R.id.listBills);
-//
-//        user = new User("u001", "小蓝鲸", "13800000000", "123456");
-//        ledger = new Ledger("ledger001", user.getId());
-//        billManager = new BillManager();
-//        // 初始化账单列表（假设已有几条记录）
-//        billManager.createLedgerBill(user,ledger,new Bill("b0001", user.getId(), BillType.EXPENSE, 50.0, new Date()));
-//        billManager.createLedgerBill(user,ledger,new Bill("b0002", user.getId(), BillType.EXPENSE, 100.0, new Date()));
-//
-//        // 显示账单
-//        refreshLedgerView();
-//
-//        // 添加账单按钮点击事件
-//        btnAdd.setOnClickListener(v -> showAddBillDialog());
-//    }
-//
-//    private void refreshLedgerView() {
-//        List<String> billStrings = new ArrayList<>();
-//        for (Bill bill : ledger.getBills()) {
-//            billStrings.add(bill.getDate() + " - " + bill.getType() + " - ￥" + bill.getAmount());
-//        }
-//
-//        billAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, billStrings);
-//        listBills.setAdapter(billAdapter);
-//
-//        textReport.setText(getString(R.string.total_spending, ledger.getTotalSpending(Period.MONTHLY)));
-//    }
-//
-//    private void showAddBillDialog() {
-//        View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_bill, null);
-//        EditText inputAmount = dialogView.findViewById(R.id.inputAmount);
-//        Spinner spinnerType = dialogView.findViewById(R.id.spinnerType);
-//
-//        ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(this,
-//                android.R.layout.simple_spinner_dropdown_item,
-//                new String[]{"支出", "收入"});
-//        spinnerType.setAdapter(spinnerAdapter);
-//
-//        new AlertDialog.Builder(this)
-//                .setTitle("添加账单")
-//                .setView(dialogView)
-//                .setPositiveButton("确定", (dialog, which) -> {
-//                    double amount = Double.parseDouble(inputAmount.getText().toString());
-//                    String typeStr = spinnerType.getSelectedItem().toString();
-//                    BillType type = typeStr.equals("支出") ? BillType.EXPENSE : BillType.INCOME;
-//
-//                    Bill bill = new Bill(UUID.randomUUID().toString(), user.getId(), type, amount, new Date());
-//                    ledger.addBill(bill);
-//                    refreshLedgerView();
-//                })
-//                .setNegativeButton("取消", null)
-//                .show();
-//    }
-//}
+
 
 
 public class LedgerActivity extends AppCompatActivity {
@@ -116,7 +48,7 @@ public class LedgerActivity extends AppCompatActivity {
         Button btnAdd = findViewById(R.id.btnAddBill);
         listBills = findViewById(R.id.listBills);
 
-        user = new User("u001", "小蓝鲸", "13800000000", "123456");
+        user = MyApp.getCurrentUser();
         ledger = new Ledger("ledger001", user.getId());
         billManager = new BillManager();
         billDao = new BillDao(this);
@@ -124,18 +56,30 @@ public class LedgerActivity extends AppCompatActivity {
         // ✅ 从数据库读取账单
         List<Bill> dbBills = billDao.getAllBills();
         for (Bill b : dbBills) {
-            ledger.addBill(b);
+            billManager.createLedgerBill(user,ledger,b);
         }
 
         refreshLedgerView();
 
+        // ✅ 点击添加账单按钮
         btnAdd.setOnClickListener(v -> showAddBillDialog());
+
+        // ✅ 点击已有账单：编辑或删除
+        listBills.setOnItemClickListener((parent, view, position, id) -> {
+            Bill selectedBill = ledger.getBills().get(position);
+            showEditBillDialog(selectedBill);
+        });
     }
 
+    /** 刷新账单列表和汇总 */
     private void refreshLedgerView() {
         List<String> billStrings = new ArrayList<>();
         for (Bill bill : ledger.getBills()) {
-            billStrings.add(bill.getDate() + " - " + bill.getType() + " - ￥" + bill.getAmount());
+            billStrings.add(
+                    bill.getDate() + " - " +
+                            bill.getType() + " - ￥" +
+                            bill.getAmount()
+            );
         }
 
         billAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, billStrings);
@@ -143,6 +87,7 @@ public class LedgerActivity extends AppCompatActivity {
         textReport.setText(getString(R.string.total_spending, ledger.getTotalSpending(Period.MONTHLY)));
     }
 
+    /** 弹窗：添加账单 */
     private void showAddBillDialog() {
         View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_bill, null);
         EditText inputAmount = dialogView.findViewById(R.id.inputAmount);
@@ -167,7 +112,47 @@ public class LedgerActivity extends AppCompatActivity {
                     billDao.insertBill(bill);
 
                     // ✅ 更新内存与界面
-                    ledger.addBill(bill);
+                    billManager.createLedgerBill(user,ledger,bill);
+                    refreshLedgerView();
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    /** 弹窗：编辑或删除账单 */
+    private void showEditBillDialog(Bill bill) {
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_bill, null);
+        EditText inputAmount = dialogView.findViewById(R.id.inputAmount);
+        Spinner spinnerType = dialogView.findViewById(R.id.spinnerType);
+
+        ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_dropdown_item,
+                new String[]{"支出", "收入"});
+        spinnerType.setAdapter(spinnerAdapter);
+
+        // ✅ 填充原有数据
+        inputAmount.setText(String.valueOf(bill.getAmount()));
+        spinnerType.setSelection(bill.getType() == BillType.EXPENSE ? 0 : 1);
+
+        new AlertDialog.Builder(this)
+                .setTitle("编辑账单")
+                .setView(dialogView)
+                .setPositiveButton("保存", (dialog, which) -> {
+                    double newAmount = Double.parseDouble(inputAmount.getText().toString());
+                    String typeStr = spinnerType.getSelectedItem().toString();
+                    BillType newType = typeStr.equals("支出") ? BillType.EXPENSE : BillType.INCOME;
+                    bill.setAmount(newAmount);
+                    bill.setType(newType);
+                    billManager.updateLedgerBill(ledger,bill.getBillId(),bill);
+                    // ✅ 更新数据库
+                    billDao.updateBill(bill);
+
+                    // ✅ 刷新列表
+                    refreshLedgerView();
+                })
+                .setNeutralButton("删除", (dialog, which) -> {
+                    billDao.deleteBill(bill.getBillId());
+                    billManager.deleteLedgerBill(ledger,bill.getBillId());
                     refreshLedgerView();
                 })
                 .setNegativeButton("取消", null)

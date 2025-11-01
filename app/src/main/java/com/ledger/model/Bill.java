@@ -30,4 +30,23 @@ public class Bill {
 
     public String getOwnerId(){return ownerId;}
 
+    public void setBillId(String Id){
+        this.billId=Id;
+    }
+
+    public void setOwnerId(String ownerId) {
+        this.ownerId = ownerId;
+    }
+
+    public void setType(BillType type) {
+        this.type = type;
+    }
+
+    public void setAmount(double amount) {
+        this.amount = amount;
+    }
+
+    public void setDate(Date date) {
+        this.date = date;
+    }
 }
