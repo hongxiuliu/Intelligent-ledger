@@ -29,4 +29,5 @@ public class Bill {
     public Date getDate() { return date; }
 
     public String getOwnerId(){return ownerId;}
+
 }
