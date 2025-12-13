@@ -1,4 +1,6 @@
 package com.ledger.model;
+import androidx.annotation.Nullable;
+
 import com.ledger.utils.BillType;
 
 import java.util.Date;
@@ -12,13 +14,16 @@ public class Bill {
     private Date date;
     private String ledgerId;   // ✅ 新增字段
 
-    public Bill(String billId, String ownerId,String ledgerId, BillType type, double amount, Date date) {
+    private String event;
+
+    public Bill(String billId, String ownerId,String ledgerId, BillType type, double amount, Date date,String event ) {
         this.billId = billId;
         this.ownerId = ownerId;
         this.ledgerId=ledgerId;
         this.type = type;
         this.amount = amount;
         this.date = date;
+        this.event=event;
     }
 
     public String getBillInfo() {
@@ -54,5 +59,13 @@ public class Bill {
 
     public String getLedgerId() {
         return ledgerId;
+    }
+
+    public String getEvent() {
+        return this.event;
+    }
+
+    public void setEvent(String event) {
+        this.event=event;
     }
 }

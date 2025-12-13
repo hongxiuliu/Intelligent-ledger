@@ -12,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.ledger.MyApp;
 import com.ledger.R;
+import com.ledger.adapter.LedgerListAdapter;
 import com.ledger.db.LedgerDao;
 import com.ledger.model.Ledger;
 import com.ledger.model.User;
@@ -25,7 +26,7 @@ public class LedgerListActivity extends AppCompatActivity {
 
     private LedgerDao ledgerDao;
     private List<Ledger> ledgerList;
-    private ArrayAdapter<String> adapter;
+    private LedgerListAdapter adapter;
     private ListView listLedgers;
     private User currentUser;
 
@@ -68,9 +69,10 @@ public class LedgerListActivity extends AppCompatActivity {
 
     private void loadLedgers() {
         ledgerList = ledgerDao.getLedgersByUser(currentUser.getId());
-        List<String> names = new ArrayList<>();
-        for (Ledger l : ledgerList) names.add(l.getName());
-        adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, names);
+//        List<String> names = new ArrayList<>();
+//        for (Ledger l : ledgerList) names.add(l.getName());
+//        adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, names);
+        adapter = new LedgerListAdapter(this, ledgerList);
         listLedgers.setAdapter(adapter);
     }
 
@@ -84,7 +86,7 @@ public class LedgerListActivity extends AppCompatActivity {
                 .setPositiveButton("确定", (d, w) -> {
                     String name = input.getText().toString().trim();
                     if (!name.isEmpty()) {
-                        Ledger ledger = new Ledger(UUID.randomUUID().toString(), currentUser.getId(), name);
+                        Ledger ledger = new Ledger(UUID.randomUUID().toString(), currentUser.getId(), name,new Date());
                         ledgerDao.insertLedger(ledger);
                         loadLedgers();
                     }

@@ -1,0 +1,40 @@
+name: Android CI
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  build:
+    name: Build and Test
+    runs-on: ubuntu-latest
+
+    steps:
+    # 1. 拉取代码
+    - uses: actions/checkout@v4
+
+    # 2. 设置 Java 环境 (Android 通常用 JDK 11 或 17)
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+        cache: gradle
+
+    # 3. 赋予 Gradle 执行权限 (关键步骤，否则会报错 Permission denied)
+    - name: Grant execute permission for gradlew
+      run: chmod +x gradlew
+
+    # 4. 运行单元测试 (这就是你之前写的 LedgerTest 和 ValidatorUtilsTest)
+    - name: Run Unit Tests
+      run: ./gradlew testDebugUnitTest
+    
+    # 5. (可选) 上传测试报告，方便在网页查看
+    - name: Upload Test Report
+      uses: actions/upload-artifact@v4
+      if: always() # 即使测试失败也上传报告
+      with:
+        name: unit-test-report
+        path: app/build/reports/tests/testDebugUnitTest/

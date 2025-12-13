@@ -15,12 +15,12 @@ public class Ledger {
     private List<User> members;
     private String name;
     private  Date date;
-    public Ledger(String ledgerId, String ownerId ,String name) {
+    public Ledger(String ledgerId, String ownerId ,String name,Date date) {
         this.ledgerId = ledgerId;
         this.ownerId = ownerId;
         this.bills = new ArrayList<>();
         this.members = new ArrayList<>();
-        this.date =new Date();
+        this.date =date;
         this.name=name;
     }
 
@@ -32,11 +32,10 @@ public class Ledger {
         bills.removeIf(b -> b.getBillId().equals(billId));
     }
 
-    public double getTotalSpending(Period period) {
-        Date now = new Date();
+    public double getTotalSpending(Period period,Date referenceDate) {
         double total = 0;
         for (Bill bill : bills) {
-            if (bill.getType() == BillType.EXPENSE && matchPeriod(bill.getDate(), now, period)) {
+            if (bill.getType() == BillType.EXPENSE && matchPeriod(bill.getDate(), referenceDate, period)) {
                 total += bill.getAmount();
             }
         }
@@ -93,4 +92,5 @@ public class Ledger {
     public String getName() {
         return name;
     }
+
 }

@@ -28,6 +28,7 @@ public class LedgerDatabaseHelper extends SQLiteOpenHelper {
                 "ledgerId TEXT, " +  // ✅ 新字段
                 "type TEXT, " +
                 "amount REAL, " +
+                "event TEXT,"+
                 "date INTEGER)");
 
     }

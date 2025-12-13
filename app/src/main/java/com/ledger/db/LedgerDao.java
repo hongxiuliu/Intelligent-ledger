@@ -9,6 +9,7 @@ import com.ledger.model.Ledger;
 
 import java.util.ArrayList;
 
+import java.util.Date;
 import java.util.List;
 
 public class LedgerDao {
@@ -43,7 +44,8 @@ public class LedgerDao {
             String id = cursor.getString(cursor.getColumnIndexOrThrow("id"));
             String userId = cursor.getString(cursor.getColumnIndexOrThrow("userId"));
             String name = cursor.getString(cursor.getColumnIndexOrThrow("name"));
-            ledger = new Ledger(id, userId, name);
+            long createdAt = cursor.getLong(cursor.getColumnIndexOrThrow("createdAt"));
+            ledger = new Ledger(id, userId, name,new Date(createdAt));
         }
 
         cursor.close();
@@ -60,7 +62,7 @@ public class LedgerDao {
             String id = cursor.getString(cursor.getColumnIndexOrThrow("id"));
             String name = cursor.getString(cursor.getColumnIndexOrThrow("name"));
             long createdAt = cursor.getLong(cursor.getColumnIndexOrThrow("createdAt"));
-            ledgers.add(new Ledger(id, userId, name));
+            ledgers.add(new Ledger(id, userId, name, new Date(createdAt)));
         }
 
         cursor.close();

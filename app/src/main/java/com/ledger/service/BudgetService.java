@@ -1,5 +1,8 @@
 package com.ledger.service;
 import com.ledger.model.*;
+
+import java.util.Date;
+
 public class BudgetService {
 
     public void setBudget(User user, Budget budget) {
@@ -7,7 +10,7 @@ public class BudgetService {
     }
 
     public boolean checkBudget(User user, Ledger ledger, Budget budget) {
-        double spending = ledger.getTotalSpending(budget.getPeriod());
+        double spending = ledger.getTotalSpending(budget.getPeriod(),new Date());
         return spending > budget.getAmount();
     }
 

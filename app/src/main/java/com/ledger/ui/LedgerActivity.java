@@ -26,9 +26,6 @@ import java.util.List;
 import java.util.UUID;
 
 
-
-
-
 public class LedgerActivity extends AppCompatActivity {
 
     private Ledger ledger;
@@ -60,7 +57,7 @@ public class LedgerActivity extends AppCompatActivity {
         // ✅ 从数据库读取账单
         List<Bill> dbBills = billDao.getBillsByLedgerId(ledgerId);
         for (Bill b : dbBills) {
-            billManager.createLedgerBill(user,ledger,b);
+            billManager.createLedgerBill(user, ledger, b);
         }
 
         refreshLedgerView();
@@ -82,19 +79,20 @@ public class LedgerActivity extends AppCompatActivity {
             billStrings.add(
                     bill.getDate() + " - " +
                             bill.getType() + " - ￥" +
-                            bill.getAmount()
+                            bill.getAmount()+"\n"+bill.getEvent()
             );
         }
 
         billAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, billStrings);
         listBills.setAdapter(billAdapter);
-        textReport.setText(getString(R.string.total_spending, ledger.getTotalSpending(Period.MONTHLY)));
+        textReport.setText(getString(R.string.total_spending, ledger.getTotalSpending(Period.MONTHLY,new Date())));
     }
 
     /** 弹窗：添加账单 */
     private void showAddBillDialog() {
         View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_bill, null);
         EditText inputAmount = dialogView.findViewById(R.id.inputAmount);
+        EditText inputEvent=dialogView.findViewById(R.id.inputEvent);
         Spinner spinnerType = dialogView.findViewById(R.id.spinnerType);
 
         ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(this,
@@ -107,10 +105,11 @@ public class LedgerActivity extends AppCompatActivity {
                 .setView(dialogView)
                 .setPositiveButton("确定", (dialog, which) -> {
                     double amount = Double.parseDouble(inputAmount.getText().toString());
+                    String event= inputEvent.getText().toString();
                     String typeStr = spinnerType.getSelectedItem().toString();
                     BillType type = typeStr.equals("支出") ? BillType.EXPENSE : BillType.INCOME;
 
-                    Bill bill = new Bill(UUID.randomUUID().toString(), user.getId(),ledger.getLedgerId(), type, amount, new Date());
+                    Bill bill = new Bill(UUID.randomUUID().toString(), user.getId(),ledger.getLedgerId(), type, amount, new Date(),event);
 
                     // ✅ 写入数据库
                     billDao.insertBill(bill);
@@ -127,6 +126,7 @@ public class LedgerActivity extends AppCompatActivity {
     private void showEditBillDialog(Bill bill) {
         View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_bill, null);
         EditText inputAmount = dialogView.findViewById(R.id.inputAmount);
+        EditText inputEvent =dialogView.findViewById(R.id.inputEvent);
         Spinner spinnerType = dialogView.findViewById(R.id.spinnerType);
 
         ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(this,
@@ -136,6 +136,7 @@ public class LedgerActivity extends AppCompatActivity {
 
         // ✅ 填充原有数据
         inputAmount.setText(String.valueOf(bill.getAmount()));
+        inputEvent.setText( bill.getEvent());
         spinnerType.setSelection(bill.getType() == BillType.EXPENSE ? 0 : 1);
 
         new AlertDialog.Builder(this)
@@ -143,10 +144,12 @@ public class LedgerActivity extends AppCompatActivity {
                 .setView(dialogView)
                 .setPositiveButton("保存", (dialog, which) -> {
                     double newAmount = Double.parseDouble(inputAmount.getText().toString());
+                    String event=inputEvent.getText().toString();
                     String typeStr = spinnerType.getSelectedItem().toString();
                     BillType newType = typeStr.equals("支出") ? BillType.EXPENSE : BillType.INCOME;
                     bill.setAmount(newAmount);
                     bill.setType(newType);
+                    bill.setEvent(event);
                     billManager.updateLedgerBill(ledger,bill.getBillId(),bill);
                     // ✅ 更新数据库
                     billDao.updateBill(bill);
